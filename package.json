@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node --test",
     "audit": "node engine/src/cli.js",
-    "analizar": "node engine/src/analizar.js"
+    "analizar": "node engine/src/analizar.js",
+    "servidor": "node engine/src/api/iniciar.js"
   }
 }

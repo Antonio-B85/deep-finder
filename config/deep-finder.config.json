@@ -103,5 +103,15 @@
         "maxBloquesPorReporte": 40,
         "maxBytesSalida": 2097152,
         "concurrencia": 1
+    },
+    "servidor": {
+        "puerto": 4790,
+        "origenesPermitidos": [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173"
+        ],
+        "maxProfundidadClaudeResponse": 5,
+        "maxBytesCuerpo": 1048576,
+        "maxTareasHistorial": 50
     }
 }

@@ -78,3 +78,6 @@ Fuera (fases futuras — no implementar ni dejar "a medias"):
   solo desde `engine/src/claude/ejecutorClaude.js` (`windowsHide`, sin shell, prompt por stdin, sin herramientas,
   timeout). Sus parámetros viven en la sección `claude` de la configuración. Las pruebas nunca llaman al Claude
   real: usan un ejecutor inyectado o `engine/test/fixtures/fake-claude.mjs`.
+- Módulo 3 (`docs/plan-modulo-3.md`): API local `npm run servidor -- [--salida <base>]` en `engine/src/api/`, solo
+  `node:http` y solo `127.0.0.1`. Importa los Módulos 1 y 2 sin modificarlos. Desde la UI solo se editan las claves
+  de motor, extensiones y patrones; `claude` y `servidor` nunca se escriben. Pruebas en `engine/test/api/`.
