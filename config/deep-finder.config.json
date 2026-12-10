@@ -1,0 +1,107 @@
+{
+    "patrones": [{
+            "id": "ERROR",
+            "regex": "\\bERROR\\b",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "ERR",
+            "regex": "\\bERR\\b",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "FATAL",
+            "regex": "\\bFATAL\\b",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "CRITICAL",
+            "regex": "\\bCRITICAL\\b",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "PANIC",
+            "regex": "\\bPANIC\\b|\\bpanic:",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "Exception",
+            "regex": "\\b\\w*Exception\\b",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "Traceback",
+            "regex": "^Traceback \\(most recent call last\\)",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "Segmentation fault",
+            "regex": "Segmentation fault",
+            "flags": "i",
+            "activo": true
+        },
+        {
+            "id": "OutOfMemoryError",
+            "regex": "OutOfMemoryError",
+            "flags": "",
+            "activo": true
+        },
+        {
+            "id": "HTTP 5xx",
+            "regex": "\\bHTTP/\\d(?:\\.\\d)?\"?\\s+5\\d{2}\\b|\\b(?:status|statusCode)\"?\\s*[:=]\\s*\"?5\\d{2}\\b",
+            "flags": "i",
+            "activo": true
+        }
+    ],
+    "motor": {
+        "tamanoMaximoArchivoMB": 50,
+        "lineasContextoPrevio": 5,
+        "maxLineasBloque": 50
+    },
+    "carpetasExcluidas": [
+        "node_modules",
+        ".git",
+        "dist",
+        "build"
+    ],
+    "extensionesValidas": [
+        ".log",
+        ".txt",
+        ".out",
+        ".err",
+        ".trace",
+        ".jsonl"
+    ],
+    "aceptarLogsRotados": true,
+    "claude": {
+        "comando": "C:\\Users\\anton\\Desktop\\Proyectos Personales\\IA\\Mis Proyectos\\deep-finder\\scripts\\claude-wsl.cmd",
+        "argumentosPrevios": [
+
+        ],
+        "argumentos": [
+            "-p",
+            "--output-format",
+            "json",
+            "--max-turns",
+            "1"
+        ],
+        "argumentosSinHerramientas": [
+            "--disallowedTools",
+            "Bash,Edit,Write,MultiEdit,NotebookEdit,Read,Grep,Glob,WebFetch,WebSearch,Task"
+        ],
+        "modelo": null,
+        "timeoutSegundos": 300,
+        "maxCaracteresPrompt": 60000,
+        "maxCaracteresLinea": 400,
+        "maxBloquesPorReporte": 40,
+        "maxBytesSalida": 2097152,
+        "concurrencia": 1
+    }
+}

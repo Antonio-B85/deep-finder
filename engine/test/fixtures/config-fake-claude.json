@@ -1,0 +1,7 @@
+{
+  "claude": {
+    "comando": "node",
+    "argumentosPrevios": ["engine/test/fixtures/fake-claude.mjs", "--modo", "ok"],
+    "timeoutSegundos": 30
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "deep-finder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Auditoría local de logs de un aplicativo: extracción de bloques de error.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "audit": "node engine/src/cli.js",
+    "analizar": "node engine/src/analizar.js"
+  }
+}
