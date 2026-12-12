@@ -1,0 +1,36 @@
+{
+  "name": "deep-finder-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dashboard React local de Deep Finder (Módulo 4).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "verificar:externos": "node scripts/verificar-sin-externos.mjs",
+    "verificar:integridad": "node scripts/verificar-integridad.mjs",
+    "verificar": "npm test && npm run build && npm run verificar:externos && npm run verificar:integridad && npm --prefix .. test"
+  },
+  "dependencies": {
+    "@fontsource/space-mono": "^5.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,52 @@
+/* Tokens de la skill "matrix" (.claude/skills/matrix/SKILL.md).
+   ÚNICO archivo del frontend con colores hexadecimales: cualquier ajuste de tono se hace aquí. */
+:root {
+  /* superficies */
+  --canvas:          #0B0C14;
+  --surface-base:    #0B0C14;
+  --surface-raised:  #10121C;
+  --surface-inset:   #07080E;
+
+  /* texto */
+  --text-primary:    #F3F5F4;
+  --text-secondary:  #A7B0AC;
+  --text-muted:      #6F7A75;
+
+  /* bordes */
+  --border-hairline: rgba(243, 245, 244, 0.14);
+  --border-strong:   rgba(243, 245, 244, 0.28);
+
+  /* acento */
+  --accent:          #2DB58A;
+  --accent-soft:     rgba(45, 181, 138, 0.14);
+  --focus-ring:      #2DB58A;
+
+  /* semánticos */
+  --success:         #16A34A;
+  --warning:         #D97706;
+  --danger:          #DC2626;
+
+  /* tipografía */
+  --font-mono: "Space Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* espaciado (base 4px) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-6: 24px; --space-8: 32px;
+
+  /* radios */
+  --radius-none: 0;
+  --radius-sm:   2px;
+  --radius-md:   4px;
+
+  /* ── Estados (Auditoría y resultado de Ejecución) ──
+     Se aplican solo a texto, borde de insignia y franja lateral; nunca como superficie. */
+  --estado-pendiente:  #5FD4E0;  /* No procesado: cian / turquesa claro */
+  --estado-proceso:    #EAB308;  /* En proceso: amarillo */
+  --estado-completado: var(--success);  /* Completado / Auditoría Exitosa: verde */
+  --estado-fallido:    #F87171;  /* Fallido / Auditoría Fallida: rojo legible sobre fondo oscuro */
+}
+
+.estado--pendiente  { --color-estado: var(--estado-pendiente); }
+.estado--procesando { --color-estado: var(--estado-proceso); }
+.estado--completado { --color-estado: var(--estado-completado); }
+.estado--fallido    { --color-estado: var(--estado-fallido); }

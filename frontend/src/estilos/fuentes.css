@@ -1,0 +1,4 @@
+/* Space Mono servida localmente desde el paquete @fontsource/space-mono (OFL); Vite copia los .woff2 al build.
+   Sin CDN ni peticiones externas. Respaldo: monoespaciadas del sistema (ver --font-mono). */
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';
