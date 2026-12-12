@@ -87,7 +87,8 @@ describe('Ejecución', () => {
 
     const titulo = await screen.findByText('Auditoría Exitosa');
     expect(titulo.closest('.estado--completado')).not.toBeNull();
-    expect(terminal()).toHaveTextContent('aceptada (Módulo 1)');
+    expect(terminal()).toHaveTextContent(/Tarea \S+… aceptada/);
+    expect(terminal()).not.toHaveTextContent(/m[oó]dulo/i);
     expect(terminal()).toHaveTextContent('Resultado: EXITOSA · proyecto demo');
     expect(postsAuditoria()).toHaveLength(1);
     expect(postsAuditoria()[0].cuerpo).toEqual({ rutaAplicativo: RUTA_CONOCIDA });

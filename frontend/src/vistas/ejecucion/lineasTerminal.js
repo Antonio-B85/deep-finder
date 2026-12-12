@@ -15,7 +15,7 @@ const linea = (hora, texto, tipo = 'info') => ({ hora, tipo, texto });
 export const lineaComando = (hora, ruta) => linea(hora, `> auditar "${ruta}"`, 'cmd');
 
 export const lineasAceptada = (hora, tarea) => [
-  linea(hora, `Tarea ${String(tarea.id).slice(0, 8)}… aceptada (Módulo 1)`),
+  linea(hora, `Tarea ${String(tarea.id).slice(0, 8)}… aceptada`),
   linea(hora, `Fase: ${NOMBRES_FASE[tarea.fase] ?? tarea.fase}`),
 ];
 

@@ -6,7 +6,7 @@ describe('líneas del mini terminal', () => {
   it('comando, aceptación y progreso', () => {
     expect(lineaComando('14:30:05', 'C:\\Mis Apps\\demo')).toEqual({ hora: '14:30:05', tipo: 'cmd', texto: '> auditar "C:\\Mis Apps\\demo"' });
     const [a, f] = lineasAceptada('14:30:05', tarea());
-    expect(a.texto).toBe('Tarea tarea-00… aceptada (Módulo 1)');
+    expect(a.texto).toBe('Tarea tarea-00… aceptada');
     expect(f.texto).toBe('Fase: escaneando');
     expect(lineaProgreso('14:30:09', tarea({ transcurridoMs: 4200 })).texto).toBe('Escaneando archivos… 4,2 s');
   });
@@ -31,6 +31,18 @@ describe('líneas del mini terminal', () => {
     const ultima = lineasFinales('x', t).at(-1);
     expect(ultima).toMatchObject({ tipo: 'error', texto: 'Error EACCES: EACCES (etapa: crear_salida)' });
     expect(esExitosa(t)).toBe(false);
+  });
+
+  it('ninguna línea del terminal revela nombres o numeración de módulos internos', () => {
+    const textos = [
+      lineaComando('x', 'C:\\app').texto,
+      ...lineasAceptada('x', tarea()).map((l) => l.texto),
+      lineaProgreso('x', tarea({ transcurridoMs: 1000 })).texto,
+      ...lineasFinales('x', tarea({ estado: 'completada', resultado: { estado: 'EXITOSA', proyecto: 'p', auditoria: 'A', totales: {}, advertencias: 0, error: null } })).map((l) => l.texto),
+      ...lineasFinales('x', tarea({ estado: 'fallida', error: { code: 'E', mensaje: 'm' } })).map((l) => l.texto),
+      lineaErrorApi('x', { code: 'E', mensaje: 'm' }).texto,
+    ];
+    for (const t of textos) expect(t).not.toMatch(/m[oó]dulo/i);
   });
 
   it('tarea fallida y error de API', () => {
