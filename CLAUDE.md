@@ -81,3 +81,12 @@ Fuera (fases futuras — no implementar ni dejar "a medias"):
 - Módulo 3 (`docs/plan-modulo-3.md`): API local `npm run servidor -- [--salida <base>]` en `engine/src/api/`, solo
   `node:http` y solo `127.0.0.1`. Importa los Módulos 1 y 2 sin modificarlos. Desde la UI solo se editan las claves
   de motor, extensiones y patrones; `claude` y `servidor` nunca se escriben. Pruebas en `engine/test/api/`.
+
+## 7. Frontend React
+- La estética de **todo** el frontend React sigue la skill `.claude/skills/matrix/` (solo criterios visuales).
+- Sin peticiones externas ni CDN (nada de Google Fonts ni recursos remotos). Space Mono se servirá localmente
+  vía `@font-face`, con una monoespaciada del sistema como respaldo; la ruta y el archivo de fuente concretos
+  se definirán al abordar el frontend.
+- Textos de la interfaz en español.
+- El trabajo del frontend no modifica los Módulos 1, 2 y 3 (`engine/`, `config/`, `docs/`), los reportes
+  `MEJORA_*.html` ni las pruebas existentes.
