@@ -84,3 +84,33 @@ describe('sin recursos externos', () => {
     }
   });
 });
+
+describe('Etapa B: Dashboard y Configuración', () => {
+  it('vistas/dashboard y vistas/configuracion nunca lanzan análisis (no importan api/analisis ni llaman a /tareas/analisis)', () => {
+    for (const dir of ['dashboard', 'configuracion']) {
+      const ficheros = archivos(path.join(SRC, 'vistas', dir), esCodigo);
+      expect(ficheros.length, dir).toBeGreaterThan(3);
+      for (const f of ficheros) expect(leer(f), rel(f)).not.toMatch(/api\/analisis|\/tareas\/analisis|iniciarAnalisis/);
+    }
+  });
+
+  it('Configuración no accede a la sección interna de Claude ni a la del servidor', () => {
+    const ficheros = [...archivos(path.join(SRC, 'vistas', 'configuracion'), esCodigo), path.join(SRC, 'api', 'configuracion.js')];
+    for (const f of ficheros) expect(leer(f), rel(f)).not.toMatch(/\.claude\b|\bcomando\b|timeoutSegundos|origenesPermitidos|\bpuerto\b/);
+  });
+
+  it('el PUT de configuración se construye solo con claves editables', () => {
+    const t = leer(path.join(SRC, 'vistas', 'configuracion', 'VistaConfiguracion.jsx'));
+    expect(t).toMatch(/actualizarConfig\(parcial\)/);
+    expect(t).not.toMatch(/actualizarConfig\([^)]*soloLectura/);
+  });
+});
+
+describe('pruebas sin omisiones', () => {
+  it('ninguna prueba de src/ ni de e2e/ usa skip, only, todo ni fixme', () => {
+    const specs = [...archivos(SRC, (n) => /\.spec\.jsx?$/.test(n)), ...archivos(path.join(RAIZ, 'e2e'), (n) => /\.spec\.js$/.test(n))];
+    expect(specs.length).toBeGreaterThan(15);
+    const prohibido = new RegExp(['\\.sk', 'ip\\(|\\.on', 'ly\\(|\\.to', 'do\\(|\\.fix', 'me\\(|\\bx', 'it\\(|\\bx', 'describe\\('].join(''));
+    for (const f of specs) expect(leer(f), rel(f)).not.toMatch(prohibido);
+  });
+});

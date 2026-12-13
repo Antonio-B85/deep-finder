@@ -14,3 +14,9 @@ export const FALLOS_SONDEO_PERMITIDOS = 3;
 
 /** Detalles de auditoría pedidos en paralelo al cargar la pestaña Auditoría. */
 export const CONCURRENCIA_DETALLES = 4;
+
+/** Detalles pedidos en paralelo para calcular la cobertura de Claude en el Dashboard. */
+export const CONCURRENCIA_COBERTURA = 3;
+
+/** Cada cuánto consultan Dashboard y Configuración si hay una tarea en curso (GET /api/tareas/actual). */
+export const INTERVALO_SONDEO_TAREA_ACTIVA_MS = 2500;

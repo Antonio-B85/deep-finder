@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { BarraLateral } from './componentes/BarraLateral.jsx';
 import { EjecucionProvider, useEjecucion } from './estado/ejecucionContexto.jsx';
 import { VistaAuditoria } from './vistas/auditoria/VistaAuditoria.jsx';
+import { VistaConfiguracion } from './vistas/configuracion/VistaConfiguracion.jsx';
+import { VistaDashboard } from './vistas/dashboard/VistaDashboard.jsx';
 import { VistaEjecucion } from './vistas/ejecucion/VistaEjecucion.jsx';
-import { VistaPendiente } from './vistas/pendiente/VistaPendiente.jsx';
 
 function Contenido() {
   const [pestana, setPestana] = useState('ejecucion');
@@ -33,15 +34,8 @@ function Contenido() {
             alCambiarAnalisis={setOtraTareaActiva}
           />
         )}
-        {pestana === 'dashboard' && (
-          <VistaPendiente titulo="Dashboard" descripcion="Aquí verás la evolución histórica de errores por log y por período." />
-        )}
-        {pestana === 'configuracion' && (
-          <VistaPendiente
-            titulo="Configuración"
-            descripcion="Aquí podrás ajustar los límites del motor, las extensiones válidas y los patrones de error."
-          />
-        )}
+        {pestana === 'dashboard' && <VistaDashboard proyectoInicial={proyectoAuditoria} />}
+        {pestana === 'configuracion' && <VistaConfiguracion auditoriaEnEjecucion={estado.fase === 'ejecutando'} />}
       </main>
     </div>
   );

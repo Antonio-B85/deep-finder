@@ -50,6 +50,84 @@ export function tarea(extra = {}) {
   };
 }
 
+/** Catálogo con la forma de GET /proyectos/:p/dashboard/catalogo. */
+export function catalogoDashboard(extra = {}) {
+  return {
+    logs: [
+      { clave: 'client/src/components/app-test.log', ruta: 'client/src/components/app-test.log', carpeta: 'client/src/components', nombre: 'app-test.log', inferida: false, auditoriasConErrores: 2, ocurrenciasTotales: 5, primeraVez: '2025-12-31T23:59:59', ultimaVez: '2026-03-04T18:30:00' },
+      { clave: 'server/jobs/app-estres.log', ruta: 'server/jobs/app-estres.log', carpeta: 'server/jobs', nombre: 'app-estres.log', inferida: false, auditoriasConErrores: 2, ocurrenciasTotales: 4, primeraVez: '2026-02-02T09:15:00', ultimaVez: '2026-03-04T08:00:00' },
+    ],
+    fechas: { anios: ['2025', '2026'], meses: ['2025-12', '2026-02', '2026-03'], dias: ['2025-12-31', '2026-02-02', '2026-03-04'] },
+    rango: { desde: '2025-12-31T23:59:59', hasta: '2026-03-04T18:30:00' },
+    ...extra,
+  };
+}
+
+/** Punto de la serie del dashboard. */
+export const puntoSerie = (auditoria, timestamp, ocurrencias, extra = {}) => ({
+  auditoria,
+  estado: auditoria.includes('FALLIDA') ? 'FALLIDA' : 'EXITOSA',
+  timestamp,
+  fecha: timestamp.slice(0, 10),
+  erroresUnicos: ocurrencias === null ? null : Math.min(ocurrencias, 1),
+  ocurrencias,
+  archivosConErrores: ocurrencias === null ? null : ocurrencias > 0 ? 1 : 0,
+  revisionesIncompletas: 0,
+  presente: Boolean(ocurrencias),
+  porPatron: {},
+  ...extra,
+});
+
+/** Respuesta con la forma de GET /proyectos/:p/dashboard. */
+export function respuestaDashboard({ log = 'todos', periodo = 'historico', serie = [], metricas = {}, agregado = [], advertencias = [] } = {}) {
+  const conValor = serie.filter((p) => p.ocurrencias !== null);
+  const ocurrencias = conValor.reduce((s, p) => s + p.ocurrencias, 0);
+  return {
+    filtro: { log, periodo: { tipo: 'historico', valor: periodo, desde: null, hasta: null } },
+    serie,
+    agregado,
+    metricas: {
+      auditorias: serie.length,
+      exitosas: serie.filter((p) => p.estado === 'EXITOSA').length,
+      fallidas: serie.filter((p) => p.estado === 'FALLIDA').length,
+      ocurrencias,
+      erroresUnicos: conValor.reduce((s, p) => s + p.erroresUnicos, 0),
+      promedioOcurrencias: conValor.length ? Math.round((ocurrencias / conValor.length) * 100) / 100 : null,
+      porPatron: [],
+      porCarpeta: [],
+      topLogs: [],
+      revisionesIncompletas: 0,
+      primera: serie[0]?.timestamp ?? null,
+      ultima: serie.at(-1)?.timestamp ?? null,
+      tendencia: null,
+      ...metricas,
+    },
+    advertencias,
+  };
+}
+
+/** Configuración con la forma de GET /api/config (incluye una sección interna que la UI no debe mostrar). */
+export function configuracionFalsa(editable = {}) {
+  return {
+    editable: {
+      tamanoMaximoArchivoMB: 50,
+      lineasContextoPrevio: 5,
+      maxLineasBloque: 50,
+      extensionesValidas: ['.log', '.txt'],
+      patrones: [
+        { id: 'ERROR', regex: '\\bERROR\\b', flags: '', activo: true },
+        { id: 'FATAL', regex: '\\bFATAL\\b', flags: '', activo: true },
+      ],
+      ...editable,
+    },
+    soloLectura: {
+      carpetasExcluidas: ['node_modules', '.git'],
+      aceptarLogsRotados: true,
+      claude: { comando: 'C:\\ruta\\interna\\claude-wsl.cmd', modelo: 'modelo-secreto', timeoutSegundos: 300 },
+    },
+  };
+}
+
 /** Detalle de auditoría con la forma de GET /proyectos/:p/auditorias/:a. */
 export function detalle({ proyecto = 'demo', nombre, timestamp, carpetas }) {
   return {
@@ -61,6 +139,7 @@ export function detalle({ proyecto = 'demo', nombre, timestamp, carpetas }) {
         return {
           origen,
           identidad: origen.replaceAll('\\', '/'),
+          clave: origen.replaceAll('\\', '/').toLowerCase(),
           log: `${c.ruta ? `${c.ruta}\\` : ''}${base}_143005_12122026_revision_exitosa.log`,
           estadoRevision: 'exitosa',
           erroresUnicos: 2,
