@@ -1,6 +1,7 @@
 # Plan del Módulo 4 · Etapa B — Pestañas Dashboard y Configuración
 
-Estado: implementado en `frontend/` y verificado (Vitest, E2E contra el servidor real del Módulo 3 con Claude falso).
+Estado: implementado en `frontend/` y verificado (Vitest, E2E contra el servidor real del Módulo 3 con Claude falso),
+incluidos los ajustes posteriores de presentación de la pestaña Configuración (§4, «Presentación»).
 Complementa a `docs/plan-modulo-4.md` (Etapa A: Ejecución y Auditoría), que no se modifica.
 
 ## 1. Alcance y reglas
@@ -99,6 +100,27 @@ Complementa a `docs/plan-modulo-4.md` (Etapa A: Ejecución y Auditoría), que no
     el código;
   - cuando el mensaje identifica un patrón (`patrones[i]`, `Id de patrón repetido: X`), el error se marca junto a
     ese campo.
+- **Presentación** (solo Configuración; Ejecución, Auditoría y Dashboard no cambian):
+  - **Títulos de sección:**
+    - los cuatro títulos («Límites del motor», «Extensiones válidas», «Patrones de error» y «Parámetros de solo
+      lectura») usan `panel__cabecera--seccion` (`--text-primary`, peso 600, 16px);
+    - la ayuda (`.pista`) sigue en `--text-secondary`.
+  - **Ancho:** `vista--configuracion` limita la vista a 64rem.
+  - **Fila de patrón:**
+    - rejilla de 5 columnas fijas (Activo, Identificador, Expresión regular, Flags, Eliminar) con
+      `align-items: center`, de modo que «Activo» y «Eliminar» quedan centrados en vertical;
+    - los campos no se estiran en vertical: se anula el `flex-basis` de `.entrada`, pensado para filas;
+    - en móvil (≤720px), una sola columna.
+  - **Expresión regular:**
+    - es de una sola línea, con desplazamiento horizontal, así que la fila no crece con expresiones largas;
+    - **Ampliar/Contraer** (`aria-expanded`, `aria-controls`) la convierte en un `textarea` a ancho completo en
+      una segunda línea, con el mismo `id`, la misma etiqueta y el mismo error, sin mover el resto de controles;
+    - en el `textarea` solo se eliminan los saltos de línea (`sinSaltosDeLinea`, `/[\r\n]+/g`), sin tocar
+      espacios ni otros caracteres, y Enter no inserta nada;
+    - el foco va al campo al ampliar y vuelve al botón al contraer.
+  - **Estado de ampliado:**
+    - es local al editor (un `Set` por `clave`) y no forma parte del borrador ni del PUT;
+    - se poda al eliminar una fila, descartar, guardar o recargar, porque `crearBorrador` genera claves nuevas.
 
 ## 5. Pruebas
 **Vitest** (`npm test`):
@@ -121,7 +143,13 @@ Complementa a `docs/plan-modulo-4.md` (Etapa A: Ejecución y Auditoría), que no
     - validaciones;
     - bloqueo por tarea activa y por 409;
     - errores 400 y 409 marcados en el campo;
-    - la sección interna oculta.
+    - la sección interna oculta;
+    - **presentación:**
+      - los cuatro títulos de sección llevan la cabecera de alto contraste;
+      - Ampliar/Contraer conserva el valor y el foco, y el PUT no cambia;
+      - en el `textarea` solo se quitan los saltos de línea;
+      - no quedan claves huérfanas tras descartar o eliminar;
+      - con la vista bloqueada, Ampliar queda deshabilitado.
 - **`App`:** navegación entre las 4 pestañas sin regresiones de 4A.
 - **Estáticas** (`estaticos.spec.js`):
   - Dashboard y Configuración nunca lanzan análisis;
@@ -143,8 +171,18 @@ Complementa a `docs/plan-modulo-4.md` (Etapa A: Ejecución y Auditoría), que no
   - editar, guardar y comprobar con el GET (y deshacer);
   - el PUT interceptado sin `soloLectura`;
   - validación en el cliente;
-  - bloqueo con un análisis colgado más el `409` de un PUT directo.
+  - bloqueo con un análisis colgado más el `409` de un PUT directo;
+  - **presentación:**
+    - el título de sección se pinta en `rgb(243, 245, 244)`, distinto de la ayuda;
+    - una expresión larga se desplaza sin cambiar la altura de la fila, y los campos miden como máximo 48px;
+    - «Activo» y «Eliminar» quedan centrados en su fila (±2px);
+    - al ampliar, el resto de controles no se mueve (posición medida respecto a la fila, porque el foco desplaza la
+      página);
+    - a 375px la página no desborda;
+    - «Descartar cambios» deja la página sin ningún PUT.
   - Al terminar se restaura la configuración temporal.
+  - **Nota:** se usa `getByLabel('Expresión regular', { exact: true })`, porque el nombre del botón Ampliar contiene
+    ese texto.
 - **`regresion.spec.js`**:
   - las 4 pestañas reales con su `aria-current`;
   - navegar durante una auditoría lanzada desde Ejecución, que termina EXITOSA, con Auditoría (tarjetas y
@@ -154,4 +192,5 @@ Complementa a `docs/plan-modulo-4.md` (Etapa A: Ejecución y Auditoría), que no
 **Criterio de terminado:**
 - `npm run verificar` en verde;
 - todas las E2E pasan, sin pruebas omitidas;
+- última verificación: 141 Vitest, 33 E2E y 96 de la raíz, todas aprobadas y ninguna omitida;
 - al terminar no queda ningún proceso `node`, Vite, Playwright ni Edge propio, ni nada escuchando en 4791 o 5173.
