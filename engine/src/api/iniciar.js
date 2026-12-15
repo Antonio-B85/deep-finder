@@ -1,8 +1,6 @@
 #!/usr/bin/env node
 // Entrada del Módulo 3: npm run servidor -- [--salida <carpeta base>] [--config <json>] [--puerto <n>]
-import { RUTA_CONFIG_POR_DEFECTO } from '../config/loadConfig.js';
-import { leerConfigServidor } from './servicios/configServicio.js';
-import { crearServidor } from './servidor.js';
+import { arrancarServidor, instalarCierre } from './arranque.js';
 
 const USO = 'Uso: npm run servidor -- [--salida <carpeta base>] [--config <json>] [--puerto <n>]';
 
@@ -20,36 +18,11 @@ function leerArgumentos(argv) {
   return o;
 }
 
-const args = leerArgumentos(process.argv.slice(2));
-const rutaConfig = args.rutaConfig ?? RUTA_CONFIG_POR_DEFECTO;
-let servidorCfg;
 try {
-  servidorCfg = await leerConfigServidor(rutaConfig);
+  const { servidor, rastreador, puerto } = await arrancarServidor(leerArgumentos(process.argv.slice(2)));
+  instalarCierre({ servidor, rastreador });
+  console.log(`Deep Finder API en http://127.0.0.1:${puerto}/api (salida: ${servidor.deepFinder.outputBase})`);
 } catch (e) {
-  console.error(`Configuración inválida: ${e.message}`);
+  console.error(e.message);
   process.exit(1);
 }
-const puerto = Number.isInteger(args.puerto) ? args.puerto : servidorCfg.puerto;
-
-const servidor = crearServidor({ outputBase: args.outputBase, rutaConfig, servidor: servidorCfg });
-servidor.on('error', (e) => {
-  console.error(e.code === 'EADDRINUSE' ? `El puerto ${puerto} ya está en uso.` : `Error del servidor: ${e.message}`);
-  process.exit(1);
-});
-servidor.listen(puerto, '127.0.0.1', () => {
-  console.log(`Deep Finder API en http://127.0.0.1:${puerto}/api (salida: ${servidor.deepFinder.outputBase})`);
-});
-
-let cerrando = false;
-process.on('SIGINT', async () => {
-  if (cerrando) {
-    console.log('Cierre forzado: una auditoría interrumpida queda como Auditoria_..._EN_CURSO.');
-    process.exit(130);
-  }
-  cerrando = true;
-  const gestor = servidor.deepFinder.gestor;
-  if (gestor.activa) console.log('Esperando a que termine la tarea en curso (Ctrl+C otra vez para forzar)…');
-  await gestor.esperarActiva();
-  servidor.close(() => process.exit(0));
-  servidor.closeAllConnections?.();
-});

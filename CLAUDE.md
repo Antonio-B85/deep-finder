@@ -81,6 +81,10 @@ Fuera (fases futuras — no implementar ni dejar "a medias"):
 - Módulo 3 (`docs/plan-modulo-3.md`): API local `npm run servidor -- [--salida <base>]` en `engine/src/api/`, solo
   `node:http` y solo `127.0.0.1`. Importa los Módulos 1 y 2 sin modificarlos. Desde la UI solo se editan las claves
   de motor, extensiones y patrones; `claude` y `servidor` nunca se escriben. Pruebas en `engine/test/api/`.
+- Módulo 5 (`docs/plan-modulo-5.md`): `bin\deep-finder.cmd` o `npm start` abre todo en `http://127.0.0.1:4790`, siempre bajo
+  demanda (nunca como servicio ni al iniciar Windows). La API sirve `frontend/dist`; `/api` responde siempre como en el Módulo 3.
+  El lanzador y el diagnóstico (`npm run diagnostico`) viven en `engine/src/operacion/`; no instalan dependencias ni lanzan Claude.
+  Los archivos protegidos y los permitidos se declaran en `frontend/scripts/verificar-integridad.mjs`.
 
 ## 7. Frontend React
 - La estética de **todo** el frontend React sigue la skill `.claude/skills/matrix/` (solo criterios visuales).

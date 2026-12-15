@@ -12,7 +12,9 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5173 --strictPort",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "npm run test:e2e:base && npm run test:e2e:unificado",
+    "test:e2e:base": "playwright test",
+    "test:e2e:unificado": "npm run build && playwright test -c playwright.unificado.config.js",
     "verificar:externos": "node scripts/verificar-sin-externos.mjs",
     "verificar:integridad": "node scripts/verificar-integridad.mjs",
     "verificar": "npm test && npm run build && npm run verificar:externos && npm run verificar:integridad && npm --prefix .. test"

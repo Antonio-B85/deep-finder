@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const RAIZ_REPO = path.resolve(AQUI, '..', '..');
 export const ARCHIVO_ESTADO = path.join(AQUI, '.tmp-estado.json');
-export const PUERTO_API = 4791;
+/** 4791 con Vite; playwright.unificado.config.js usa 4792. */
+export const PUERTO_API = Number(process.env.DEEP_FINDER_E2E_PUERTO ?? 4791);
 export const API = `http://127.0.0.1:${PUERTO_API}`;
 export const FAKE_CLAUDE = path.join(RAIZ_REPO, 'engine', 'test', 'fixtures', 'fake-claude.mjs');
 

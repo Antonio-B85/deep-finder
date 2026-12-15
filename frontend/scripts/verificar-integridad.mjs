@@ -1,34 +1,68 @@
 #!/usr/bin/env node
-// Comprueba que los Módulos 1, 2 y 3 siguen intactos: ningún cambio (ni archivo nuevo) en engine/, config/,
-// docs/ (salvo los nuevos docs/plan-modulo-4.md y docs/plan-modulo-4b.md), package.json raíz ni MEJORA_*.html del repositorio.
+// Comprueba que los Módulos 1 a 4 siguen intactos. Compara engine/, docs/ y package.json con el commit BASE
+// (último del Módulo 4B), con o sin commit posterior: solo se admiten los archivos del Módulo 5 listados aquí.
+// config/ (editable desde la interfaz) y los MEJORA_*.html se comparan con el último commit.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const git = (...args) => execFileSync('git', args, { cwd: RAIZ_REPO, encoding: 'utf8' });
+const BASE = 'b280adf';
+const PROTEGIDO = ['engine', 'docs', 'package.json', 'package-lock.json'];
 
-const PERMITIDOS = new Set([
-  '?? docs/plan-modulo-4.md',
-  'A  docs/plan-modulo-4.md',
-  'AM docs/plan-modulo-4.md',
-  '?? docs/plan-modulo-4b.md',
-  'A  docs/plan-modulo-4b.md',
-  'AM docs/plan-modulo-4b.md',
+/** Archivos que el Módulo 5 crea o modifica (docs/plan-modulo-5.md §5). */
+const MODULO_5 = new Set([
+  'docs/plan-modulo-5.md',
+  'package.json',
+  'engine/src/api/arranque.js',
+  'engine/src/api/http/estaticos.js',
+  'engine/src/api/iniciar.js',
+  'engine/src/api/procesosClaude.js',
+  'engine/src/api/servidor.js',
+  'engine/src/operacion/abrirNavegador.js',
+  'engine/src/operacion/compilarFrontend.js',
+  'engine/src/operacion/diagnosticar.js',
+  'engine/src/operacion/diagnostico.js',
+  'engine/src/operacion/lanzador.js',
+  'engine/src/operacion/lanzar.js',
+  'engine/test/api/arranque.test.js',
+  'engine/test/api/estaticos.test.js',
+  'engine/test/api/procesosClaude.test.js',
+  'engine/test/operacion/compilarFrontend.test.js',
+  'engine/test/operacion/diagnostico.test.js',
+  'engine/test/operacion/lanzador.test.js',
 ]);
-const estado = git('status', '--porcelain', '--untracked-files=all', '--', 'engine', 'config', 'docs', 'package.json', 'package-lock.json')
-  .split('\n')
-  .map((l) => l.trimEnd())
-  .filter(Boolean);
-const prohibidos = estado.filter((l) => !PERMITIDOS.has(l));
 
-const mejora = git('status', '--porcelain', '--untracked-files=all')
-  .split('\n')
-  .filter((l) => /MEJORA_[^/]*\.html$/.test(l) && !l.startsWith('??'));
+/** Rutas que devuelve un comando git con salida `-z`. */
+const git = (...args) =>
+  execFileSync('git', args, { cwd: RAIZ_REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean);
 
-const problemas = [...prohibidos.map((l) => `cambio no permitido: ${l}`), ...mejora.map((l) => `MEJORA_*.html modificado: ${l}`)];
+function hayBase() {
+  try {
+    git('cat-file', '-e', `${BASE}^{commit}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const referencia = hayBase() ? BASE : 'HEAD';
+if (referencia === 'HEAD') console.warn(`! El commit base ${BASE} no está en esta copia: se compara solo con el último commit.`);
+
+const cambiados = [
+  ...git('diff', '--name-only', '--no-renames', '-z', referencia, '--', ...PROTEGIDO),
+  ...git('ls-files', '--others', '--exclude-standard', '-z', '--', ...PROTEGIDO),
+].filter((f) => !MODULO_5.has(f));
+const config = [
+  ...git('diff', '--name-only', '--no-renames', '-z', 'HEAD', '--', 'config'),
+  ...git('ls-files', '--others', '--exclude-standard', '-z', '--', 'config'),
+];
+const mejora = git('diff', '--name-only', '--no-renames', '-z', 'HEAD').filter((f) => /(^|\/)MEJORA_[^/]*\.html$/.test(f));
+
+const problemas = [...new Set([...cambiados, ...config])].map((f) => `cambio no permitido: ${f}`);
+problemas.push(...mejora.map((f) => `MEJORA_*.html modificado: ${f}`));
 if (problemas.length) {
-  console.error(`✗ Integridad de los Módulos 1–3 comprometida:\n  ${problemas.join('\n  ')}`);
+  console.error(`✗ Integridad de los Módulos 1–4 comprometida:\n  ${problemas.join('\n  ')}`);
   process.exit(1);
 }
-console.log('✓ Módulos 1, 2 y 3 intactos (engine/, config/, docs/ existentes, package.json raíz).');
+console.log(`✓ Módulos 1 a 4 intactos respecto a ${referencia} (engine/, docs/, package.json) y config/ sin cambios.`);

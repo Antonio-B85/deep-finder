@@ -7,6 +7,7 @@ export const PUERTO_API_E2E = 4791;
 export default defineConfig({
   testDir: './e2e',
   testMatch: /.*\.spec\.js$/,
+  testIgnore: '**/unificado/**', // servidor unificado sin Vite: playwright.unificado.config.js
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,

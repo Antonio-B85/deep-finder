@@ -1,7 +1,11 @@
 // Parámetros del frontend en un único lugar (sin valores mágicos repartidos por los componentes).
 
-/** Base de la API local del Módulo 3. Las pruebas E2E la cambian con VITE_API_BASE. */
-export const API_BASE = (import.meta.env?.VITE_API_BASE ?? 'http://127.0.0.1:4790').replace(/\/+$/, '');
+/**
+ * Base de la API local del Módulo 3. Vacía en el build de producción: la sirve el propio servidor unificado
+ * (Módulo 5), así que funciona en cualquier puerto. En desarrollo Vite usa 4790; las E2E la cambian con VITE_API_BASE.
+ */
+const BASE_POR_DEFECTO = import.meta.env?.PROD ? '' : 'http://127.0.0.1:4790';
+export const API_BASE = (import.meta.env?.VITE_API_BASE ?? BASE_POR_DEFECTO).replace(/\/+$/, '');
 
 /** Cada cuánto se consulta una auditoría en curso (Módulo 1). */
 export const INTERVALO_SONDEO_AUDITORIA_MS = 1000;

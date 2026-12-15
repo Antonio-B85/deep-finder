@@ -43,7 +43,7 @@ export async function fetchJson(ruta, { method = 'GET', body, signal } = {}) {
     if (e?.name === 'AbortError') throw e;
     throw new ApiError({
       code: 'SIN_CONEXION',
-      mensaje: `No se pudo conectar con el servidor local (${API_BASE}). Comprueba que "npm run servidor" está en marcha.`,
+      mensaje: `No se pudo conectar con el servidor local (${API_BASE || window.location.origin}). Comprueba que Deep Finder está en marcha (bin\\deep-finder.cmd o "npm run servidor").`,
     });
   }
   const texto = await res.text();

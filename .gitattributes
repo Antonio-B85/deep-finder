@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# cmd.exe necesita CRLF, también al descargar el repositorio en otro equipo
+*.cmd text eol=crlf

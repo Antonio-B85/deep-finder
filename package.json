@@ -8,6 +8,8 @@
     "node": ">=20"
   },
   "scripts": {
+    "start": "node engine/src/operacion/lanzar.js",
+    "diagnostico": "node engine/src/operacion/diagnosticar.js",
     "test": "node --test",
     "audit": "node engine/src/cli.js",
     "analizar": "node engine/src/analizar.js",

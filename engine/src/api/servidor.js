@@ -7,6 +7,7 @@ import { outputBasePorDefecto, runAudit } from '../audit/runAudit.js';
 import { resolverComando } from '../claude/resolverComando.js';
 import { RUTA_CONFIG_POR_DEFECTO, loadConfig } from '../config/loadConfig.js';
 import { ApiError } from './errores.js';
+import { RUTA_FRONTEND_POR_DEFECTO, servirEstatico } from './http/estaticos.js';
 import { enviarError, enviarJson } from './http/respuestas.js';
 import { Router, segmentosDeRuta } from './http/router.js';
 import { cabecerasCors, comprobarHost, leerCuerpoJson } from './http/seguridad.js';
@@ -31,11 +32,13 @@ const CSP_REPORTE = "default-src 'none'; style-src 'unsafe-inline'; script-src '
  * @param {Function} [d.runAuditFn] sustituto de runAudit
  * @param {Function} [d.runAnalisisFn] sustituto de runAnalisis
  * @param {Function} [d.ejecutorClaude] sustituto de ejecutarClaude (pasa a runAnalisis)
+ * @param {string} [d.rutaFrontend] build del frontend servido fuera de /api (por defecto `frontend/dist`)
  * @param {Date|() => Date} [d.now] reloj para los Módulos 1/2
  */
 export function crearServidor(d = {}) {
   const outputBase = path.resolve(d.outputBase ?? outputBasePorDefecto());
   const rutaConfig = d.rutaConfig ?? RUTA_CONFIG_POR_DEFECTO;
+  const rutaFrontend = d.rutaFrontend ?? RUTA_FRONTEND_POR_DEFECTO;
   const opciones = { ...SERVIDOR_POR_DEFECTO, ...(d.servidor ?? {}) };
   const runAuditFn = d.runAuditFn ?? runAudit;
   const runAnalisisFn = d.runAnalisisFn ?? runAnalisis;
@@ -150,6 +153,8 @@ export function crearServidor(d = {}) {
         return;
       }
       const segmentos = segmentosDeRuta(rutaCruda);
+      // Todo lo que no es /api es la interfaz web; /api nunca pasa por aquí y responde siempre como en el Módulo 3.
+      if (segmentos[0] !== 'api' && (await servirEstatico({ req, res, segmentos, base: rutaFrontend, cabeceras }))) return;
       const destino = r.resolver(req.method, segmentos);
       if (!destino) throw new ApiError(404, 'RUTA_NO_EXISTE', `No existe ${req.method} ${rutaCruda}`);
       if (destino.permitidos) {
