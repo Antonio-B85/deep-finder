@@ -7,7 +7,7 @@ a otro PC. Sin Docker, sin inicio automático, sin dependencias nuevas y sin cam
 
 > Estado: **implementado**. Raíz 140, Vitest 141 y E2E 33 + 3, todas aprobadas y sin omitidas; `verificar` en verde.
 > Comprobado además con consolas reales y sin tarea en curso: `Ctrl+C` y el cierre de la ventana terminan el servidor.
-> Pendiente: un análisis con el Claude real desde el servidor unificado.
+> Análisis con el Claude real desde el servidor unificado: probado por el usuario, sin errores.
 
 ## Hallazgos que condicionan el diseño
 1. **El build lleva fija la URL `http://127.0.0.1:4790`** (`frontend/src/config.js:4`). Servido en 4792 llamaría a 4790: hay que
